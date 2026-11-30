@@ -507,33 +507,110 @@
 
         /* ── FOOTER ── */
         .civix-footer {
-            background: linear-gradient(180deg, #f8fafc 0%, #eff6ff 100%);
-            border-top: 1px solid #dbeafe;
+            background: #f8fafc;
+            border-top: 1px solid #e2e8f0;
+            padding: 2.75rem 0 1.25rem;
         }
-        .footer-brand { font-size: 1.35rem; font-weight: 800; color: #0f172a; display: flex; align-items: center; gap: 10px; }
-        .footer-brand .logo-icon {
-            width: 36px; height: 36px;
-            background: linear-gradient(135deg, #2563eb, #3b82f6);
-            border-radius: 10px;
-            display: flex; align-items: center; justify-content: center;
-            color: white; font-size: 0.95rem;
-            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+        .civix-footer .container {
+            max-width: 1140px;
         }
-        .footer-link { color: #475569; text-decoration: none; font-size: 0.9rem; font-weight: 500; transition: color 0.2s, transform 0.2s; display: inline-block; }
-        .footer-link:hover { color: #2563eb; transform: translateX(3px); }
-        .social-icon {
-            width: 38px; height: 38px;
-            border-radius: 10px;
-            background: #ffffff;
-            border: 1px solid #dbeafe;
-            display: inline-flex; align-items: center; justify-content: center;
-            color: #2563eb;
+        .footer-brand {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: #0f172a;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
             text-decoration: none;
-            box-shadow: 0 2px 6px rgba(37, 99, 235, 0.06);
-            transition: all 0.25s cubic-bezier(0.4,0,0.2,1);
-            font-size: 0.9rem;
         }
-        .social-icon:hover { background: #2563eb; border-color: #2563eb; color: white; transform: translateY(-3px); box-shadow: 0 6px 16px rgba(37,99,235,0.25); }
+        .footer-brand img {
+            width: 34px;
+            height: 34px;
+            object-fit: contain;
+            border-radius: 8px;
+        }
+        .footer-desc {
+            color: #64748b;
+            font-size: 0.875rem;
+            line-height: 1.6;
+            max-width: 290px;
+            margin: 0.65rem 0 1rem;
+        }
+        .footer-heading {
+            color: #0f172a;
+            font-weight: 700;
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            margin-bottom: 0.85rem;
+        }
+        .footer-links {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        .footer-link {
+            color: #475569;
+            text-decoration: none;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: color 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .footer-link:hover {
+            color: #2563eb;
+        }
+        .footer-contact-item {
+            color: #475569;
+            font-size: 0.86rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .footer-contact-item i {
+            color: #2563eb;
+            width: 14px;
+            text-align: center;
+            font-size: 0.82rem;
+        }
+        .social-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: #475569;
+            text-decoration: none;
+            transition: all 0.2s ease;
+            font-size: 0.85rem;
+        }
+        .social-icon:hover {
+            background: #2563eb;
+            border-color: #2563eb;
+            color: #ffffff;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
+        }
+        .footer-bottom {
+            border-top: 1px solid #e2e8f0;
+            margin-top: 2rem;
+            padding-top: 1.15rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .footer-bottom p {
+            color: #64748b;
+            font-size: 0.825rem;
+            margin: 0;
+        }
 
         /* ── HERO FLOAT ANIMATION ── */
         @keyframes float-card {
@@ -710,10 +787,6 @@
         body, .civix-nav, .feature-card, .hero-section, .hero-img-card, .hero-float-badge {
             transition: background 0.4s ease, color 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease;
         }
-
-        /* ── FOOTER LINK HOVER ── */
-        .footer-link { transition: color 0.2s, transform 0.2s; display: inline-block; }
-        .footer-link:hover { color: #ffffff; transform: translateX(4px); }
     </style>
 </head>
 <body>
@@ -1004,56 +1077,71 @@
     </section>
 
     <!-- ── FOOTER ── -->
-    <footer class="civix-footer py-5">
-        <div class="container">
-            <div class="row g-4 mb-4 justify-content-between">
-                <div class="col-md-5">
-                    <div class="footer-brand mb-3">
-                        <div class="logo-icon"><i class="fas fa-map-marker-alt"></i></div>
+    <footer class="civix-footer">
+        <div class="container px-4">
+            <div class="row g-4">
+                <!-- Column 1: Civix Branding -->
+                <div class="col-12 col-md-6 col-lg-4">
+                    <a href="/home.html" class="footer-brand">
+                        <img src="/img/logo.png" alt="Civix">
                         <span>Civix</span>
-                    </div>
-                    <p style="color:#475569;font-size:0.92rem;line-height:1.7;max-width:340px;">
-                        Empowering citizens to report street issues and hold authorities accountable through smart technology.
+                    </a>
+                    <p class="footer-desc">
+                        Empowering citizens to report street issues and hold authorities accountable through smart, SLA-driven governance.
                     </p>
-                    <div class="d-flex gap-2 mt-3">
+                    <div class="d-flex gap-2">
                         <a href="#" class="social-icon" aria-label="Twitter"><i class="fab fa-twitter"></i></a>
-                        <a href="#" class="social-icon" aria-label="Facebook"><i class="fab fa-facebook"></i></a>
-                        <a href="#" class="social-icon" aria-label="LinkedIn"><i class="fab fa-linkedin"></i></a>
+                        <a href="#" class="social-icon" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#" class="social-icon" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
                         <a href="#" class="social-icon" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
                     </div>
                 </div>
-                <div class="col-6 col-md-2">
-                    <p style="color:#0f172a;font-weight:700;font-size:0.82rem;text-transform:uppercase;letter-spacing:0.9px;margin-bottom:1rem;">Platform</p>
-                    <div class="d-flex flex-column gap-2">
+
+                <!-- Column 2: Platform -->
+                <div class="col-6 col-md-6 col-lg-2">
+                    <h6 class="footer-heading">Platform</h6>
+                    <div class="footer-links">
                         <a href="#features" class="footer-link">Features</a>
                         <a href="#how-it-works" class="footer-link">How It Works</a>
                         <a href="/index.html?page=login" class="footer-link">Login</a>
                         <a href="/index.html?page=register" class="footer-link">Register</a>
                     </div>
                 </div>
-                <div class="col-6 col-md-2">
-                    <p style="color:#0f172a;font-weight:700;font-size:0.82rem;text-transform:uppercase;letter-spacing:0.9px;margin-bottom:1rem;">Portals</p>
-                    <div class="d-flex flex-column gap-2">
-                        <a href="/index.html?page=login" class="footer-link">Citizen</a>
-                        <a href="/index.html?page=login" class="footer-link">Authority</a>
-                        <a href="/index.html?page=login" class="footer-link">Admin</a>
+
+                <!-- Column 3: Portals -->
+                <div class="col-6 col-md-6 col-lg-3">
+                    <h6 class="footer-heading">Portals</h6>
+                    <div class="footer-links">
+                        <a href="/index.html?page=login" class="footer-link">Citizen Portal</a>
+                        <a href="/index.html?page=login" class="footer-link">Authority Portal</a>
+                        <a href="/index.html?page=login" class="footer-link">Admin Portal</a>
                     </div>
                 </div>
-                <div class="col-md-2">
-                    <p style="color:#0f172a;font-weight:700;font-size:0.82rem;text-transform:uppercase;letter-spacing:0.9px;margin-bottom:1rem;">Governance</p>
-                    <div class="d-flex flex-column gap-2">
-                        <a href="#features" class="footer-link">SLA Tracking</a>
-                        <a href="#how-it-works" class="footer-link">Escalation</a>
-                        <a href="/index.html?page=register" class="footer-link">Report Issue</a>
+
+                <!-- Column 4: Contact & Support -->
+                <div class="col-12 col-md-6 col-lg-3">
+                    <h6 class="footer-heading">Contact &amp; Support</h6>
+                    <div class="footer-links">
+                        <div class="footer-contact-item">
+                            <i class="fas fa-envelope"></i>
+                            <span>support@civix.gov.in</span>
+                        </div>
+                        <div class="footer-contact-item">
+                            <i class="fas fa-phone-alt"></i>
+                            <span>+91 1800-248-4900</span>
+                        </div>
+                        <a href="#how-it-works" class="footer-link">Help Center</a>
+                        <div class="d-flex gap-3 pt-1">
+                            <a href="#" class="footer-link" style="font-size:0.82rem;">Privacy Policy</a>
+                            <a href="#" class="footer-link" style="font-size:0.82rem;">Terms &amp; Conditions</a>
+                        </div>
                     </div>
                 </div>
             </div>
-            <div style="border-top:1px solid #dbeafe;padding-top:1.5rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
-                <p style="color:#64748b;font-size:0.85rem;margin:0;">&copy; 2026 Civix &mdash; Smart Street Issue Management System. All rights reserved.</p>
-                <span style="display:inline-flex;align-items:center;gap:8px;background:#ffffff;border:1px solid #dbeafe;border-radius:50px;padding:6px 14px;font-size:0.8rem;font-weight:600;color:#2563eb;">
-                    <span style="width:7px;height:7px;border-radius:50%;background:#2563eb;display:inline-block;"></span>
-                    Built for smarter governance
-                </span>
+
+            <div class="footer-bottom">
+                <p>&copy; 2026 Civix. All rights reserved.</p>
+                <p>Built for smarter governance.</p>
             </div>
         </div>
     </footer>
