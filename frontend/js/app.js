@@ -2303,6 +2303,8 @@ function clearAllNotifications() {
 }
 
 // Chatbot Functions
+const chatHistory = [];
+
 function toggleChatbot() {
     const body = document.getElementById('chatbotBody');
     const toggle = document.getElementById('chatbotToggle');
@@ -2316,21 +2318,54 @@ function toggleChatbot() {
     }
 }
 
-function sendChatbotMessage() {
+function sendQuickChat(text) {
+    const input = document.getElementById('chatbotInput');
+    if (input) {
+        input.value = text;
+        sendChatbotMessage();
+    }
+}
+
+async function sendChatbotMessage() {
     const input = document.getElementById('chatbotInput');
     const message = input.value.trim();
     
     if (!message) return;
     
-    // Add user message
     addChatMessage(message, 'user');
     input.value = '';
-    
-    // Simulate bot response
-    setTimeout(() => {
-        const response = getChatbotResponse(message);
-        addChatMessage(response, 'bot');
-    }, 1000);
+    chatHistory.push({ role: 'user', text: message });
+
+    const quickActions = document.getElementById('chatbotQuickActions');
+    if (quickActions) quickActions.style.display = 'none';
+
+    const typingDiv = addChatMessage('Thinking...', 'bot');
+    typingDiv.style.opacity = '0.7';
+    typingDiv.style.fontStyle = 'italic';
+
+    try {
+        const res = await fetch(`${API_BASE}/chat/`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                message,
+                history: chatHistory.slice(-6),
+                user: currentUser ? { name: currentUser.name, role: currentUser.role } : {}
+            })
+        });
+        const data = await res.json();
+        const reply = (data && data.reply) ? data.reply : getChatbotResponse(message);
+        typingDiv.textContent = reply;
+        typingDiv.style.opacity = '1';
+        typingDiv.style.fontStyle = 'normal';
+        chatHistory.push({ role: 'bot', text: reply });
+    } catch (err) {
+        const fallback = getChatbotResponse(message);
+        typingDiv.textContent = fallback;
+        typingDiv.style.opacity = '1';
+        typingDiv.style.fontStyle = 'normal';
+        chatHistory.push({ role: 'bot', text: fallback });
+    }
 }
 
 function addChatMessage(message, sender) {
@@ -2341,6 +2376,7 @@ function addChatMessage(message, sender) {
     
     messagesContainer.appendChild(messageDiv);
     messagesContainer.scrollTop = messagesContainer.scrollHeight;
+    return messageDiv;
 }
 
 function getChatbotResponse(message) {

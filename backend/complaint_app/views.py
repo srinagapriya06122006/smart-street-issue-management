@@ -428,3 +428,118 @@ def list_feedbacks(request):
         return Response({"success": True, "feedbacks": data})
     except Exception as e:
         return Response({"success": False, "error": str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+
+def _local_chatbot_fallback(message: str, stats: dict) -> str:
+    """Smart rule-based fallback when Gemini API is unavailable."""
+    q = message.lower()
+    if any(k in q for k in ("stat", "count", "how many", "total", "summary", "live")):
+        return (
+            f"Live Civix Stats: {stats['total']} total complaints — "
+            f"{stats['pending']} pending, {stats['escalated']} escalated, and {stats['resolved']} resolved."
+        )
+    if any(k in q for k in ("register", "submit", "file", "report", "new complaint")):
+        return (
+            "To report a street issue: log in to your Citizen Dashboard, click 'New Complaint', "
+            "choose the category, priority, district/area, attach photo proof if available, and submit."
+        )
+    if any(k in q for k in ("track", "status", "progress", "where")):
+        return (
+            "You can track any complaint in real time from your Citizen Dashboard under 'My Complaints' "
+            "or via 'Track Complaint' using its complaint ID."
+        )
+    if any(k in q for k in ("sla", "deadline", "time", "escalat", "ward", "municipality", "district", "state")):
+        return (
+            "Civix enforces strict SLAs: if a complaint is not resolved within the SLA window, "
+            "it automatically escalates through 4 tiers: Ward -> Municipality -> District -> State."
+        )
+    if any(k in q for k in ("feedback", "rate", "rating", "accept", "resolve")):
+        return (
+            "Once an authority uploads resolution proof, you can accept the resolution from your dashboard "
+            "and submit a 1–5 star feedback rating."
+        )
+    return (
+        "I'm the Civix AI Assistant! Ask me how to file a street issue, track complaint status, "
+        "understand the 4-tier SLA escalation (Ward -> Municipality -> District -> State), or check live system stats."
+    )
+
+
+@api_view(["POST"])
+def chatbot_api(request):
+    """AI Assistant endpoint powered by Google Gemini with live DB context and smart fallback."""
+    import json
+    import os
+    import urllib.request
+
+    data = request.data or {}
+    message = (data.get("message") or "").strip()
+    if not message:
+        return Response({"success": False, "error": "Message is required"}, status=status.HTTP_400_BAD_REQUEST)
+
+    history = data.get("history") or []
+    user_info = data.get("user") or {}
+
+    stats = {
+        "total": Complaint.objects.count(),
+        "pending": Complaint.objects.filter(status=STATUS_PENDING).count(),
+        "escalated": Complaint.objects.filter(status=STATUS_ESCALATED).count(),
+        "resolved": Complaint.objects.filter(status=STATUS_RESOLVED).count(),
+    }
+
+    api_key = os.getenv("GEMINI_API_KEY", "").strip()
+    if api_key:
+        system_prompt = (
+            "You are the Civix AI Assistant for the Smart Street Issue Management System. "
+            "Be concise, helpful, and friendly (2-4 sentences max unless steps are asked). "
+            "System workflow: Citizens register/login (or use Google Sign-In) and submit street issues with category, "
+            "priority, district/area, and optional photo proof. Authorities resolve issues across 4 escalating tiers: "
+            "Ward -> Municipality -> District -> State. Unresolved complaints auto-escalate when the SLA expires. "
+            f"Live database stats: {stats['total']} total complaints ({stats['pending']} pending, "
+            f"{stats['escalated']} escalated, {stats['resolved']} resolved). "
+            f"Current user: {user_info.get('name', 'Guest')} (role: {user_info.get('role', 'visitor')})."
+        )
+
+        contents = []
+        for item in history[-6:]:
+            role = "model" if item.get("role") == "bot" else "user"
+            text = (item.get("text") or "").strip()
+            if text:
+                contents.append({"role": role, "parts": [{"text": text}]})
+        contents.append({"role": "user", "parts": [{"text": message}]})
+
+        payload = {
+            "systemInstruction": {"parts": [{"text": system_prompt}]},
+            "contents": contents,
+            "generationConfig": {"temperature": 0.6, "maxOutputTokens": 300},
+        }
+
+        if api_key.startswith("AIza"):
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={api_key}"
+        else:
+            url = f"https://aiplatform.googleapis.com/v1/publishers/google/models/gemini-2.5-flash:generateContent?key={api_key}"
+
+        try:
+            req = urllib.request.Request(
+                url,
+                data=json.dumps(payload).encode("utf-8"),
+                headers={"Content-Type": "application/json"},
+            )
+            with urllib.request.urlopen(req, timeout=12) as resp:
+                body = json.loads(resp.read().decode("utf-8"))
+            reply = (
+                body.get("candidates", [{}])[0]
+                .get("content", {})
+                .get("parts", [{}])[0]
+                .get("text", "")
+                .strip()
+            )
+            if reply:
+                return Response({"success": True, "reply": reply, "source": "gemini"})
+        except Exception as e:
+            print(f"[chatbot_api] Gemini fallback triggered: {e}")
+
+    return Response({
+        "success": True,
+        "reply": _local_chatbot_fallback(message, stats),
+        "source": "fallback",
+    })

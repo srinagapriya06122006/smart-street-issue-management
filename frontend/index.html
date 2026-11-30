@@ -1297,17 +1297,22 @@
     <div id="chatbotWidget" class="chatbot-widget">
         <div class="chatbot-header" onclick="toggleChatbot()">
             <i class="fas fa-robot me-2"></i>
-            <span>Assistant</span>
+            <span>Civix AI Assistant</span>
             <i class="fas fa-chevron-up ms-auto" id="chatbotToggle"></i>
         </div>
         <div class="chatbot-body" id="chatbotBody" style="display: none;">
             <div class="chatbot-messages" id="chatbotMessages">
                 <div class="message bot-message">
-                    Hello! I'm here to help you with the complaint management system. How can I assist you today?
+                    Hello! I'm the Civix AI Assistant. Ask me about reporting street issues, tracking complaints, or SLA escalation.
+                </div>
+                <div class="d-flex flex-wrap gap-1 mt-1 mb-2" id="chatbotQuickActions">
+                    <button type="button" class="btn btn-sm btn-outline-primary rounded-pill" style="font-size:0.75rem;" onclick="sendQuickChat('How do I report a street issue?')">Report Issue</button>
+                    <button type="button" class="btn btn-sm btn-outline-primary rounded-pill" style="font-size:0.75rem;" onclick="sendQuickChat('How does SLA escalation work?')">SLA Escalation</button>
+                    <button type="button" class="btn btn-sm btn-outline-primary rounded-pill" style="font-size:0.75rem;" onclick="sendQuickChat('Show live complaint stats')">Live Stats</button>
                 </div>
             </div>
             <div class="chatbot-input">
-                <input type="text" class="form-control" id="chatbotInput" placeholder="Type your message...">
+                <input type="text" class="form-control" id="chatbotInput" placeholder="Ask Civix AI...">
                 <button class="btn btn-primary" onclick="sendChatbotMessage()">
                     <i class="fas fa-paper-plane"></i>
                 </button>

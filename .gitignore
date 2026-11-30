@@ -2,6 +2,8 @@ __pycache__/
 *.pyc
 db.sqlite3
 .vscode/
+.env
+backend/.env
  
 
 #  run single terminal only :
