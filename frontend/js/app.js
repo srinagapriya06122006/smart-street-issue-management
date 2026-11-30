@@ -785,18 +785,22 @@ function showPage(pageId) {
         }
 
         const isLoggedIn = currentUser !== null;
+        const showAuthNav = isLoggedIn && !isAuthPage;
         
         const loginLink = document.querySelector("nav a[onclick*=\"showPage('login')\"]");
         if (loginLink) loginLink.closest('li').style.display = (isLoggedIn || isAuthPage) ? 'none' : '';
 
         const logoutLink = document.querySelector("nav a[onclick*=\"logout()\"]");
-        if (logoutLink) logoutLink.closest('li').style.display = isLoggedIn ? '' : 'none';
+        if (logoutLink) logoutLink.closest('li').style.display = showAuthNav ? '' : 'none';
 
         const profileLink = document.querySelector("nav a[onclick*=\"showPage('profile')\"]");
-        if (profileLink) profileLink.closest('li').style.display = isLoggedIn ? '' : 'none';
+        if (profileLink) profileLink.closest('li').style.display = showAuthNav ? '' : 'none';
 
         const dashboardLink = document.querySelector("nav a[onclick*=\"showPage('citizenDashboard')\"]");
-        if (dashboardLink) dashboardLink.closest('li').style.display = isLoggedIn ? '' : 'none';
+        if (dashboardLink) dashboardLink.closest('li').style.display = showAuthNav ? '' : 'none';
+
+        const notifLink = document.querySelector("nav a[onclick*=\"toggleNotifications()\"]");
+        if (notifLink) notifLink.closest('li').style.display = showAuthNav ? '' : 'none';
 
     } catch (e) {
         console.error("Navbar toggle error:", e);
