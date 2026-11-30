@@ -2,3 +2,8 @@ __pycache__/
 *.pyc
 db.sqlite3
 .vscode/
+ 
+
+#  run single terminal only :
+# cd "d:\projects\Smart Street Issue Management System\backend"
+# python manage.py runserver
