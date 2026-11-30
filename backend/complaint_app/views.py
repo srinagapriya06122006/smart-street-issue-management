@@ -432,11 +432,28 @@ def list_feedbacks(request):
 
 def _local_chatbot_fallback(message: str, stats: dict) -> str:
     """Smart rule-based fallback when Gemini API is unavailable."""
-    q = message.lower()
+    q = message.lower().strip()
+    if q in ("hi", "hello", "hey", "hii", "hi!", "hello!") or q.startswith(("hi ", "hello ", "hey ")):
+        return (
+            f"Hello! Welcome to Civix. Currently there are {stats['total']} total complaints "
+            f"({stats['pending']} pending, {stats['escalated']} escalated, {stats['resolved']} resolved). "
+            "How can I help you today?"
+        )
     if any(k in q for k in ("stat", "count", "how many", "total", "summary", "live")):
         return (
             f"Live Civix Stats: {stats['total']} total complaints — "
             f"{stats['pending']} pending, {stats['escalated']} escalated, and {stats['resolved']} resolved."
+        )
+    if any(k in q for k in ("ward", "municipality", "district", "state", "level", "tier", "hierarchy")):
+        return (
+            "Civix uses a 4-tier authority hierarchy: Ward -> Municipality -> District -> State. "
+            "District authorities handle complaints escalated from Municipality level or high-priority district issues, "
+            "and unresolved District issues escalate to the State level."
+        )
+    if any(k in q for k in ("sla", "deadline", "time", "escalat")):
+        return (
+            "Civix enforces strict SLAs: if a complaint is not resolved within the SLA window, "
+            "it automatically escalates through 4 tiers: Ward -> Municipality -> District -> State."
         )
     if any(k in q for k in ("register", "submit", "file", "report", "new complaint")):
         return (
@@ -448,19 +465,19 @@ def _local_chatbot_fallback(message: str, stats: dict) -> str:
             "You can track any complaint in real time from your Citizen Dashboard under 'My Complaints' "
             "or via 'Track Complaint' using its complaint ID."
         )
-    if any(k in q for k in ("sla", "deadline", "time", "escalat", "ward", "municipality", "district", "state")):
-        return (
-            "Civix enforces strict SLAs: if a complaint is not resolved within the SLA window, "
-            "it automatically escalates through 4 tiers: Ward -> Municipality -> District -> State."
-        )
     if any(k in q for k in ("feedback", "rate", "rating", "accept", "resolve")):
         return (
             "Once an authority uploads resolution proof, you can accept the resolution from your dashboard "
             "and submit a 1–5 star feedback rating."
         )
+    if any(k in q for k in ("login", "sign in", "account", "password", "google")):
+        return (
+            "You can sign in using your registered email and password, or click 'Create account' to register "
+            "as a Citizen or Authority."
+        )
     return (
-        "I'm the Civix AI Assistant! Ask me how to file a street issue, track complaint status, "
-        "understand the 4-tier SLA escalation (Ward -> Municipality -> District -> State), or check live system stats."
+        "I'm the Civix AI Assistant! Ask me about filing a street issue, tracking status, "
+        "the 4-tier hierarchy (Ward -> Municipality -> District -> State), SLA escalation, or live stats."
     )
 
 
