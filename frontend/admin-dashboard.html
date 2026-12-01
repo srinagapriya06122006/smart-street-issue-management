@@ -242,6 +242,39 @@
             </div>
         </div>
 
+        <!-- LIVE ALL COMPLAINTS TABLE -->
+        <div class="row mt-2">
+            <div class="col-12 mb-4">
+                <div class="chart-card">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="mb-0">
+                            <i class="fas fa-list-alt text-primary me-1"></i>
+                            All Complaints (Live Status &amp; 10m SLA)
+                        </h5>
+                        <span id="adminLastUpdated" class="text-muted small"></span>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Title</th>
+                                    <th>Citizen</th>
+                                    <th>Current Tier</th>
+                                    <th>Status</th>
+                                    <th>SLA</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminComplaintsTable">
+                                <tr><td colspan="7" class="text-center py-4 text-muted">Loading complaints...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
     </div>
 
     <!-- BOOTSTRAP -->
@@ -249,8 +282,24 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 
     <script>
-        const API_BASE = 'http://127.0.0.1:8000/api/complaints';
-        const AUTH_API = 'http://127.0.0.1:8000/api';
+        const API_BASE = window.location.origin + '/api/complaints';
+        const AUTH_API = window.location.origin + '/api';
+        let ADMIN_SLA_MS = 600000;
+
+        window.deleteAdminComplaint = async function (dbId, code) {
+            if (!confirm(`Delete complaint ${code}? This cannot be undone.`)) return;
+            try {
+                const res = await fetch(`${API_BASE}/${dbId}/delete/`, { method: 'DELETE' });
+                const json = await res.json();
+                if (json.success) {
+                    if (typeof window._refreshAdmin === 'function') window._refreshAdmin();
+                } else {
+                    alert(json.error || 'Failed to delete complaint');
+                }
+            } catch (err) {
+                alert('Error deleting complaint');
+            }
+        };
 
         document.addEventListener("DOMContentLoaded", async function () {
             // Function to update admin dashboard data from API
@@ -268,11 +317,14 @@
                         if (document.getElementById("escalatedComplaints")) document.getElementById("escalatedComplaints").innerText = s.escalated;
                     }
 
-                    // 2. Fetch All Complaints for Charts
+                    // 2. Fetch All Complaints for Charts & Table
                     const complaintsRes = await fetch(`${API_BASE}/list/?level=all`);
                     const complaintsData = await complaintsRes.json();
                     let complaints = [];
-                    if (complaintsData.success) complaints = complaintsData.complaints;
+                    if (complaintsData.success) {
+                        complaints = complaintsData.complaints;
+                        if (complaintsData.sla_ms) ADMIN_SLA_MS = complaintsData.sla_ms;
+                    }
 
                     // Process Data for Charts
                     let pendingCount = 0, inProgressCount = 0, escalatedCount = 0, resolvedCount = 0;
@@ -289,7 +341,7 @@
 
                         const cat = (c.category || '').toLowerCase();
                         if (cat.includes('water')) categoryCounts['water']++;
-                        else if (cat.includes('elect')) categoryCounts['electricity']++;
+                        else if (cat.includes('elect') || cat.includes('light')) categoryCounts['electricity']++;
                         else if (cat.includes('garb') || cat.includes('sanit')) categoryCounts['garbage']++;
                         else if (cat.includes('road')) categoryCounts['roads']++;
                         else categoryCounts['other']++;
@@ -349,7 +401,7 @@
                                 responsive: true,
                                 maintainAspectRatio: false,
                                 plugins: { legend: { display: false } },
-                                scales: { y: { beginAtZero: true } }
+                                scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
                             }
                         });
                     }
@@ -381,6 +433,47 @@
                                 scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
                             }
                         });
+                    }
+
+                    // 2b. Render Live Complaints Table
+                    const adminTableBody = document.getElementById('adminComplaintsTable');
+                    const updEl = document.getElementById('adminLastUpdated');
+                    if (updEl) updEl.textContent = 'Updated ' + new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                    if (adminTableBody) {
+                        if (!complaints.length) {
+                            adminTableBody.innerHTML = '<tr><td colspan="7" class="text-center py-4 text-muted">No complaints found.</td></tr>';
+                        } else {
+                            adminTableBody.innerHTML = complaints.map(c => {
+                                const code = 'CMP' + String(c.id).padStart(3, '0');
+                                const tier = (c.current_level || 'ward').replace(/^./, ch => ch.toUpperCase());
+                                const st = (c.status || 'pending').toLowerCase();
+                                const stBadge = st === 'resolved'
+                                    ? '<span class="badge bg-success-subtle text-success border border-success-subtle">Resolved</span>'
+                                    : (st === 'escalated'
+                                        ? '<span class="badge bg-danger-subtle text-danger border border-danger-subtle">Escalated</span>'
+                                        : '<span class="badge bg-warning-subtle text-warning border border-warning-subtle">Pending</span>');
+                                const startMs = new Date(c.escalated_at || c.created_at).getTime();
+                                const dueMs = startMs + ADMIN_SLA_MS;
+                                const remMs = Math.max(0, dueMs - Date.now());
+                                const remMin = Math.floor(remMs / 60000);
+                                const remSec = Math.floor((remMs % 60000) / 1000);
+                                const dueStr = new Date(dueMs).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+                                const slaHtml = st === 'resolved'
+                                    ? '<span class="text-success fw-semibold small">✔ Resolved</span>'
+                                    : (remMs <= 0
+                                        ? '<span class="text-danger fw-bold small">🚨 SLA Breached</span>'
+                                        : `<span class="text-primary fw-semibold small">${remMin}m ${String(remSec).padStart(2, '0')}s left</span><br><small class="text-muted" style="font-size:11px;">Due ${dueStr}</small>`);
+                                return `<tr>
+                                    <td class="fw-bold text-primary">${code}</td>
+                                    <td><div class="fw-semibold">${c.title || '—'}</div><small class="text-muted">${c.category || '—'}</small></td>
+                                    <td><div>${c.citizen_name || '—'}</div><small class="text-muted">${c.district || '—'}${c.area ? ' · ' + c.area : ''}</small></td>
+                                    <td><span class="badge bg-primary-subtle text-primary border border-primary-subtle">${tier}</span></td>
+                                    <td>${stBadge}</td>
+                                    <td>${slaHtml}</td>
+                                    <td><button class="btn btn-sm btn-outline-danger" onclick="deleteAdminComplaint(${c.id}, '${code}')"><i class="fas fa-trash-alt me-1"></i>Delete</button></td>
+                                </tr>`;
+                            }).join('');
+                        }
                     }
 
                     // 3. Fetch Feedbacks
@@ -415,11 +508,13 @@
                 }
             }
 
+            window._refreshAdmin = updateAdminDashboard;
+
             // Initial Load
             await updateAdminDashboard();
 
-            // Refresh every 30 seconds for real-time feel
-            setInterval(updateAdminDashboard, 30000);
+            // Refresh every 15 seconds for real-time feel
+            setInterval(updateAdminDashboard, 15000);
 
             // Profile data (still from localStorage or defaults)
             let adminProfile = { name: 'Admin User', email: 'admin@civix.gov', accessLevel: 'System Administrator' };
