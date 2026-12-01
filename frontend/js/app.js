@@ -473,8 +473,14 @@ function acceptResolution(dbId) {
         headers: { 'Content-Type': 'application/json' },
     }).then(r => r.json()).then(json => {
         if (json.success) {
+            const target = complaints.find(c => String(c._dbId) === String(dbId));
+            if (target) {
+                target.citizenAccepted = true;
+                target.status = 'resolved';
+            }
             showNotification('Resolution accepted. Thank you!', 'success');
             updateCitizenDashboard();
+            if (typeof fetchComplaintsFromAPI === 'function') fetchComplaintsFromAPI();
             return json;
         } else {
             showNotification(json.error || 'Could not accept resolution.', 'error');
