@@ -6,9 +6,44 @@ class GoogleAuth {
         this.isRequestInProgress = false;
     }
 
-    login() {
-        if (typeof google === "undefined") {
-            alert("Google script not loaded");
+    ensureGoogleScript() {
+        return new Promise((resolve, reject) => {
+            if (typeof google !== "undefined" && google.accounts && google.accounts.oauth2) {
+                resolve();
+                return;
+            }
+            const existing = document.querySelector('script[src*="accounts.google.com/gsi/client"]');
+            if (existing) {
+                existing.addEventListener("load", () => resolve());
+                existing.addEventListener("error", () => reject(new Error("Failed to load Google Sign-In script")));
+                // Poll briefly in case script already finished loading
+                const start = Date.now();
+                const timer = setInterval(() => {
+                    if (typeof google !== "undefined" && google.accounts && google.accounts.oauth2) {
+                        clearInterval(timer);
+                        resolve();
+                    } else if (Date.now() - start > 5000) {
+                        clearInterval(timer);
+                        reject(new Error("Google Sign-In script timed out. Check your internet connection or ad blocker."));
+                    }
+                }, 150);
+                return;
+            }
+            const script = document.createElement("script");
+            script.src = "https://accounts.google.com/gsi/client";
+            script.async = true;
+            script.defer = true;
+            script.onload = () => resolve();
+            script.onerror = () => reject(new Error("Failed to load Google Sign-In script"));
+            document.head.appendChild(script);
+        });
+    }
+
+    async login() {
+        try {
+            await this.ensureGoogleScript();
+        } catch (err) {
+            alert(err.message || "Google script not loaded. Please check your internet connection.");
             return;
         }
 
