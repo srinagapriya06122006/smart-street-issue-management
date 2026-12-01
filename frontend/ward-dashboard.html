@@ -160,7 +160,16 @@ function doLogout() {
         <form id="escalateForm">
           <input type="hidden" id="esc-complaint-id">
           <div class="mb-3">
-            <label class="form-label">Reason for Escalation</label>
+            <label class="form-label fw-semibold">Quick Reason</label>
+            <div class="d-flex flex-wrap gap-2">
+              <button type="button" class="btn btn-sm btn-outline-danger" onclick="setEscalationPreset('Medical Leave — Officer unavailable to handle this issue.')">Medical Leave</button>
+              <button type="button" class="btn btn-sm btn-outline-danger" onclick="setEscalationPreset('Emergency — Urgent situation requiring immediate higher authority action.')">Emergency</button>
+              <button type="button" class="btn btn-sm btn-outline-secondary" onclick="setEscalationPreset('Requires Higher Authority / Additional Resources.')">Need Resources</button>
+              <button type="button" class="btn btn-sm btn-outline-secondary" onclick="setEscalationPreset('Out of Jurisdiction / Technical Transfer needed.')">Jurisdiction</button>
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Reason for Escalation</label>
             <textarea class="form-control" id="esc-reason" rows="3" required placeholder="Provide a detailed reason for escalation (min 10 characters)"></textarea>
           </div>
         </form>
@@ -503,7 +512,10 @@ function _renderTableUI(mine) {
     // ACTION BUTTON LOGIC — only allow actions if complaint is currently at this level
     let actionHtml = '';
     if (c.isActiveHere && c.status !== 'Resolved') {
-      actionHtml = `<button class="action-btn" style="background:#3b82f6; color:#fff; width:100%;" onclick="openViewDetailsModal('${c._dbId || c.id}')"><i class="fas fa-eye me-1"></i>View Details</button>`;
+      actionHtml = `<div class="d-flex gap-1">
+        <button class="action-btn" style="background:#3b82f6; color:#fff; flex:1;" onclick="openViewDetailsModal('${c._dbId || c.id}')"><i class="fas fa-eye me-1"></i>View</button>
+        <button class="action-btn" style="background:#dc2626; color:#fff; flex:1;" onclick="openEscalateModal('${c.id}')"><i class="fas fa-arrow-up me-1"></i>Escalate</button>
+      </div>`;
     } else {
       actionHtml = `<button class="action-btn" style="background:#64748b; color:#fff; width:100%;" onclick="openViewDetailsModal('${c._dbId || c.id}')"><i class="fas fa-eye me-1"></i>View Details</button>`;
     }
@@ -578,6 +590,14 @@ function submitResolveForm() {
     });
   };
   reader.readAsDataURL(proofFile);
+}
+
+function setEscalationPreset(text) {
+  const el = document.getElementById('esc-reason');
+  if (el) {
+    el.value = text;
+    el.focus();
+  }
 }
 
 function openEscalateModal(id) {
