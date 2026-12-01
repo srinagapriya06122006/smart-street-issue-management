@@ -470,7 +470,8 @@
 
         /* ── CTA ── */
         .cta-section {
-            background: linear-gradient(135deg, #2563eb 0%, #3b82f6 100%);
+            background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+            border-top: 1px solid #bfdbfe;
             position: relative;
             overflow: hidden;
         }
@@ -479,7 +480,7 @@
             position: absolute;
             top: -80px; right: -80px;
             width: 300px; height: 300px;
-            background: rgba(255,255,255,0.1);
+            background: rgba(37, 99, 235, 0.06);
             border-radius: 50%;
         }
         .cta-section::after {
@@ -487,23 +488,23 @@
             position: absolute;
             bottom: -60px; left: -60px;
             width: 220px; height: 220px;
-            background: rgba(255,255,255,0.08);
+            background: rgba(37, 99, 235, 0.05);
             border-radius: 50%;
         }
         .btn-cta-white {
             display: inline-flex; align-items: center; gap: 8px;
             padding: 14px 32px;
-            background: white;
-            color: #2563eb;
+            background: linear-gradient(135deg, #2563eb, #3b82f6);
+            color: #ffffff;
             font-weight: 700;
             font-size: 1rem;
             border-radius: 50px;
             text-decoration: none;
             border: none;
-            box-shadow: 0 6px 20px rgba(0,0,0,0.12);
+            box-shadow: 0 6px 20px rgba(37, 99, 235, 0.25);
             transition: all 0.28s;
         }
-        .btn-cta-white:hover { transform: translateY(-3px); box-shadow: 0 10px 28px rgba(0,0,0,0.18); color: #1d4ed8; }
+        .btn-cta-white:hover { transform: translateY(-3px); box-shadow: 0 10px 28px rgba(37, 99, 235, 0.35); color: #ffffff; }
 
         /* ── FOOTER ── */
         .civix-footer {
@@ -1041,10 +1042,10 @@
         <div class="container py-4 text-center position-relative" style="z-index:1;">
             <div class="row justify-content-center" data-aos="zoom-in">
                 <div class="col-lg-7">
-                    <h2 class="text-white fw-800 mb-3" style="font-size:2.2rem;font-weight:800;letter-spacing:-0.5px;">
+                    <h2 class="mb-3" style="color:#0f172a;font-size:2.2rem;font-weight:800;letter-spacing:-0.5px;">
                         Ready to make your streets better?
                     </h2>
-                    <p class="text-white mb-4" style="opacity:0.88;font-size:1.05rem;">
+                    <p class="mb-4" style="color:#475569;font-size:1.05rem;">
                         Join thousands of citizens already using Civix to report, track, and resolve street issues faster than ever.
                     </p>
                     <a href="/index.html?page=register" class="btn-cta-white">
