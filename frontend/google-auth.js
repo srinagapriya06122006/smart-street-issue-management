@@ -70,6 +70,9 @@ class GoogleAuth {
 
     async handleTokenResponse(tokenResponse) {
         try {
+            if (tokenResponse && tokenResponse.error) {
+                throw new Error(tokenResponse.error_description || tokenResponse.error);
+            }
             if (!tokenResponse || !tokenResponse.access_token) {
                 throw new Error("No access token returned from Google");
             }
@@ -152,12 +155,12 @@ class GoogleAuth {
             } else if (typeof showPage === "function") {
                 showPage("citizenDashboard");
             } else {
-                window.location.href = "/index.html#citizenDashboard";
+                window.location.href = "/index.html?page=citizenDashboard";
             }
 
         } catch (error) {
-            console.error(error);
-            alert("Google login failed");
+            console.error("Google login error:", error);
+            alert("Google login failed: " + (error && error.message ? error.message : "Unknown error"));
         } finally {
             this.isRequestInProgress = false;
         }

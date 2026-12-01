@@ -217,13 +217,26 @@ function initializeApp() {
     populateDistricts(document.getElementById('district'), 'Select your district');
     populateDistricts(document.getElementById('complaintDistrict'), 'Select District');
     
-    // Check URL queries to route perfectly (e.g. from Home's "Get Started")
+    // Restore logged-in user from localStorage if present
+    if (!currentUser) {
+        const storedUser = getStoredUser();
+        if (storedUser && storedUser.email) {
+            currentUser = storedUser;
+        }
+    }
+
+    // Check URL queries or hash to route perfectly
     const urlParams = new URLSearchParams(window.location.search);
     const pageParam = urlParams.get('page');
+    const hashPage = window.location.hash ? window.location.hash.replace('#', '') : '';
     if (pageParam) {
         showPage(pageParam);
         // Clear params cleanly without refreshing so it feels native
         window.history.replaceState({}, document.title, window.location.pathname);
+    } else if (hashPage && document.getElementById(hashPage)) {
+        showPage(hashPage);
+    } else if (currentUser && currentUser.role === 'citizen') {
+        showPage('citizenDashboard');
     } else {
         showPage('login');
     }
