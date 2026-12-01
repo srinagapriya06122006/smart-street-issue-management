@@ -163,17 +163,26 @@
         });
 
         function loadProfileData() {
-            // Get authority profile data from localStorage
             let authorityProfile = {
-                name: 'Authority User',
-                email: 'authority@civix.gov',
-                department: 'Municipal Authority'
+                name: localStorage.getItem('currentRoleName') || 'Authority Officer',
+                email: localStorage.getItem('currentEmail') || 'authority@civix.gov',
+                department: localStorage.getItem('authorityRole') || localStorage.getItem('currentRoleName') || 'Authority Level'
             };
 
             try {
+                const userJson = localStorage.getItem('civix_user') || localStorage.getItem('currentUser');
+                if (userJson) {
+                    const u = JSON.parse(userJson);
+                    if (u.name) authorityProfile.name = u.name;
+                    if (u.email) authorityProfile.email = u.email;
+                    if (u.authorityLevel) {
+                        authorityProfile.department = u.authorityLevel.charAt(0).toUpperCase() + u.authorityLevel.slice(1) + ' Authority';
+                    }
+                }
                 const storedProfile = localStorage.getItem('authorityProfile');
                 if (storedProfile) {
-                    authorityProfile = JSON.parse(storedProfile);
+                    const custom = JSON.parse(storedProfile);
+                    authorityProfile = { ...authorityProfile, ...custom };
                 }
             } catch (e) {
                 console.error("Error loading authority profile", e);

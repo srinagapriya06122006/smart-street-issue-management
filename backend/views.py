@@ -9,9 +9,7 @@ FRONTEND_DIR = os.path.join(settings.BASE_DIR.parent, "frontend")
 DASHBOARD_PAGES = {
     'ward-dashboard.html', 'municipality-dashboard.html',
     'district-dashboard.html', 'state-dashboard.html',
-    'admin-dashboard.html', 'admin-feedback.html',
-    'admin-profile.html', 'authority-profile.html',
-    'citizen-profile.html',
+    'admin-dashboard.html',
 }
 
 
