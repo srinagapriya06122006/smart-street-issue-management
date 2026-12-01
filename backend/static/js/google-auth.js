@@ -1,6 +1,6 @@
 class GoogleAuth {
     constructor() {
-        this.clientId = "327056061231-vm0fhi95eupnpd059d0s3ebfm1lv40kj.apps.googleusercontent.com";
+        this.clientId = "234810020059-ue4c7fhbu7uce1ibv81886r29i5q4sh1.apps.googleusercontent.com";
         this.apiBase = "http://127.0.0.1:8000/api/";
         this.tokenClient = null;
         this.isRequestInProgress = false;
