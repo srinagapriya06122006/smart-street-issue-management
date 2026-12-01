@@ -201,6 +201,10 @@ function doLogout() {
             <div id="vd-status-badge"></div>
             <p class="mt-2" id="vd-sla-text"></p>
           </div>
+          <div class="col-12" id="vd-timeline-container">
+            <h6 class="fw-bold mb-3 border-bottom pb-2 text-primary">⏱ Escalation Timeline &amp; Time Limits</h6>
+            <div id="vd-timeline" class="p-3 border rounded bg-light" style="font-size: 0.88rem;"></div>
+          </div>
           <div class="col-12" id="vd-proof-container" style="display:none;">
             <h6 class="fw-bold mb-3 border-bottom pb-2 text-primary">🖼 Proof</h6>
             <div class="text-center p-2 border rounded bg-light">
@@ -516,8 +520,8 @@ function _renderTableUI(mine) {
       <td>${statusBadge(c.status, c.citizenAccepted)}</td>
       <td>
         <span class="${slaStatus.class}">
-          ${slaStatus.icon} ${slaStatus.text}
-          ${slaStatus.remaining > 0 ? `<br><small>${formatTime(slaStatus.remaining)} left</small>` : ''}
+          ${slaStatus.text}
+          ${slaStatus.remaining > 0 ? `<br><small>${formatTime(slaStatus.remaining)} left &middot; Due ${new Date(c.levelStartedAt + SLA_TIME).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}</small>` : ''}
         </span>
       </td>
       <td>${actionHtml}</td>
@@ -628,7 +632,60 @@ function openViewDetailsModal(id) {
   const slaStatus = getSLAStatus(c);
   const slaText = document.getElementById('vd-sla-text');
   slaText.className = slaStatus.class + ' small fw-bold';
-  slaText.innerHTML = `${slaStatus.icon} ${slaStatus.text} ${slaStatus.remaining > 0 ? `(${formatTime(slaStatus.remaining)} remaining)` : ''}`;
+  slaText.innerHTML = `${slaStatus.text} ${slaStatus.remaining > 0 ? `(${formatTime(slaStatus.remaining)} remaining)` : ''}`;
+
+  // Render Escalation Timeline with exact timestamps
+  const fmtDT = (d) => new Date(d).toLocaleString('en-IN', {
+    day: '2-digit', month: 'short', year: 'numeric',
+    hour: '2-digit', minute: '2-digit', second: '2-digit'
+  });
+  const timelineEl = document.getElementById('vd-timeline');
+  const renderTimelineHtml = (historyList) => {
+    const tiers = ['Ward', 'Municipality', 'District', 'State'];
+    const currentIdx = Math.max(0, (c.level || 1) - 1);
+    const createdMs = new Date(c.createdAt).getTime();
+    let html = `<div class="mb-2 text-muted"><i class="fas fa-paper-plane text-primary me-1"></i><strong>Submitted:</strong> ${fmtDT(createdMs)}</div>`;
+    html += '<div class="d-flex flex-column gap-2">';
+    tiers.forEach((tierName, idx) => {
+      const startMs = createdMs + idx * SLA_TIME;
+      const dueMs = startMs + SLA_TIME;
+      let badge = '<span class="badge bg-secondary">Scheduled</span>';
+      let icon = '⏳';
+      if (c.status === 'Resolved' && idx === currentIdx) {
+        badge = '<span class="badge bg-success">Resolved</span>';
+        icon = '✔';
+      } else if (idx < currentIdx || (c.status === 'Resolved' && idx < currentIdx)) {
+        badge = '<span class="badge bg-warning text-dark">Auto-Escalated</span>';
+        icon = '⬆';
+      } else if (idx === currentIdx && c.status !== 'Resolved') {
+        badge = '<span class="badge bg-primary">Active Now</span>';
+        icon = '🔵';
+      }
+      html += `<div class="d-flex justify-content-between align-items-center bg-white p-2 rounded border">
+        <div><strong>${icon} ${tierName}</strong> ${badge}</div>
+        <div class="text-end small text-muted">
+          <div>Start: <strong>${fmtDT(startMs)}</strong></div>
+          <div>Due (10m SLA): <strong>${fmtDT(dueMs)}</strong></div>
+        </div>
+      </div>`;
+    });
+    html += '</div>';
+    if (historyList && historyList.length > 0) {
+      html += '<div class="mt-3 pt-2 border-top"><strong class="small text-uppercase text-muted">Recorded Events</strong>';
+      historyList.forEach(h => {
+        html += `<div class="small mt-1">• <strong>${h.action.replace('_', ' ')}</strong> (${h.from_level}${h.to_level ? ' → ' + h.to_level : ''}) — <span class="text-muted">${fmtDT(h.timestamp)}</span>${h.reason ? ` — ${h.reason}` : ''}</div>`;
+      });
+      html += '</div>';
+    }
+    timelineEl.innerHTML = html;
+  };
+  renderTimelineHtml([]);
+  if (c._dbId) {
+    fetch(`${API}/${c._dbId}/`)
+      .then(r => r.json())
+      .then(json => { if (json.success) renderTimelineHtml(json.history || []); })
+      .catch(() => {});
+  }
   
   // Image handling
   const proofContainer = document.getElementById('vd-proof-container');

@@ -1959,18 +1959,15 @@ function getSLADeadline(complaint) {
 function pad2(n) { return n < 10 ? '0' + n : '' + n; }
 
 function formatDeadline(date) {
-    if (!(date instanceof Date)) return '-';
-    const day = pad2(date.getDate());
-    const monthNames = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-    const mon = monthNames[date.getMonth()];
-    const year = date.getFullYear();
-    const hours = date.getHours();
-    const mins = pad2(date.getMinutes());
-    // If exactly midnight, show date only
-    if (hours === 0 && mins === '00') {
-        return `${day}-${mon}-${year}`;
-    }
-    return `${day}-${mon}-${year} ${hours}:${mins}`;
+    if (!(date instanceof Date) || isNaN(date.getTime())) return '-';
+    return date.toLocaleString('en-IN', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit'
+    });
 }
 
 function getSLABreachCount() {
@@ -1999,9 +1996,7 @@ function getPerLevelSLAHours(priority) {
 
 function computeEscalationState(complaint) {
     const created = new Date(complaint.createdAt);
-    const perLevel = getPerLevelSLAHours(complaint.priority);
-    // Use fixed date for demo if not resolved, otherwise use resolution time or fixed date
-    let now = new Date('2026-01-23T12:00:00'); 
+    let now = new Date();
     if (complaint.resolvedTime) {
         now = new Date(complaint.resolvedTime);
     }
@@ -2013,8 +2008,8 @@ function computeEscalationState(complaint) {
     const isResolved = (complaint.status || '').toLowerCase() === 'resolved';
 
     for (let i = 0; i < ESCALATION_LEVELS.length; i++) {
-        const hours = perLevel[i];
-        const deadline = hours === Infinity ? null : new Date(pointer.getTime() + hours * 3600000);
+        const isLast = (i === ESCALATION_LEVELS.length - 1);
+        const deadline = isLast ? null : new Date(pointer.getTime() + CIVIX_SLA_TIME);
 
         if (state === 'evaluating') {
             // Has this level breached already?
