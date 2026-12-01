@@ -1498,11 +1498,16 @@ function handleComplaintSubmission(e) {
                 priority: complaint.priority,
                 image_proof: base64
             };
-            await fetch('http://127.0.0.1:8000/api/complaints/submit/', {
+            const res = await fetch(window.location.origin + '/api/complaints/submit/', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload),
             });
+            const json = await res.json();
+            if (json && json.success && json.complaint && json.complaint.id) {
+                complaint._dbId = json.complaint.id;
+                complaint.id = 'CMP' + String(json.complaint.id).padStart(3, '0');
+            }
         } catch (err) {
             console.warn('Backend save failed (offline?):', err);
         }
