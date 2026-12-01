@@ -6,6 +6,6 @@ db.sqlite3
 backend/.env
  
 
-#  run single terminal only :
+#  run single terminal only#  :
 # cd "d:\projects\Smart Street Issue Management System\backend"
-# python manage.py runserver
+#  py -3.13 manage.py runserver 127.0.0.1:8000
