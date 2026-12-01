@@ -121,6 +121,7 @@
 # # -----------------------------------------------------------------------------
 
 # CORS_ALLOW_ALL_ORIGINS = True
+SECURE_CROSS_ORIGIN_OPENER_POLICY = "same-origin-allow-popups"
 # CORS_ORIGIN_ALLOW_ALL = True  # Legacy fallback
 
 # REST_FRAMEWORK = {
@@ -276,6 +277,7 @@ STATICFILES_DIRS = [os.path.join(BASE_DIR.parent, "frontend")]
 # ---------------------------------------------------------------------
 
 CORS_ALLOW_ALL_ORIGINS = True
+SECURE_CROSS_ORIGIN_OPENER_POLICY = "same-origin-allow-popups"
 
 REST_FRAMEWORK = {
     "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],

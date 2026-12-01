@@ -60,7 +60,11 @@ class GoogleAuth {
             this.tokenClient = google.accounts.oauth2.initTokenClient({
                 client_id: this.clientId,
                 scope: "openid email profile",
-                callback: this.handleTokenResponse.bind(this)
+                callback: this.handleTokenResponse.bind(this),
+                error_callback: (err) => {
+                    this.isRequestInProgress = false;
+                    console.warn("Google OAuth popup error/closed:", err);
+                }
             });
         }
 
