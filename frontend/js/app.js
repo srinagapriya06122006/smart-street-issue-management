@@ -1119,7 +1119,7 @@ async function handleLogin(e) {
         return; // Email validation already shows error
     }
 
-    const API_BASE = "http://127.0.0.1:8000/api/";
+    const API_BASE = window.location.origin + "/api/";
     const payload = { email: email.value.trim().toLowerCase(), password: p };
 
     // Loading state (UX only)
@@ -1307,7 +1307,7 @@ async function handleRegistration(e) {
         return; // Validation errors are already shown
     }
 
-    const API_BASE = "http://127.0.0.1:8000/api/";
+    const API_BASE = window.location.origin + "/api/";
     const payload = { 
         name: name, 
         email: email, 

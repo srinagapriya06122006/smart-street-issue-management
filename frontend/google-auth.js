@@ -1,7 +1,7 @@
 class GoogleAuth {
     constructor() {
         this.clientId = "234810020059-ue4c7fhbu7uce1ibv81886r29i5q4sh1.apps.googleusercontent.com";
-        this.apiBase = "http://127.0.0.1:8000/api/";
+        this.apiBase = window.location.origin + "/api/";
         this.tokenClient = null;
         this.isRequestInProgress = false;
     }
@@ -131,11 +131,25 @@ class GoogleAuth {
             localStorage.setItem("user", JSON.stringify(userData));
             localStorage.setItem("currentUser", JSON.stringify(userData));
             localStorage.setItem("token", tokenResponse.access_token);
+            if (typeof currentUser !== "undefined") {
+                currentUser = userData;
+            }
 
-            alert("Login successful: " + payload.name);
+            if (typeof showNotification === "function") {
+                showNotification("Login successful: " + userData.name, "success");
+            }
 
-            // Redirect to dashboard instead of home
-            if (typeof showPage === "function") {
+            // Redirect based on role & authority level
+            if (userData.role === "admin") {
+                localStorage.setItem("civix_user", JSON.stringify(userData));
+                localStorage.setItem("civix_page", "admin-dashboard");
+                window.location.href = "/";
+            } else if (userData.role === "authority" && userData.authorityLevel) {
+                localStorage.setItem("currentEmail", userData.email);
+                localStorage.setItem("civix_user", JSON.stringify(userData));
+                localStorage.setItem("civix_page", userData.authorityLevel + "-dashboard");
+                window.location.href = "/";
+            } else if (typeof showPage === "function") {
                 showPage("citizenDashboard");
             } else {
                 window.location.href = "/index.html#citizenDashboard";
