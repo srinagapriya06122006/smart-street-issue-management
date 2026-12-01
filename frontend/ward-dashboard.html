@@ -520,8 +520,8 @@ function renderTable() {
 function _renderTableUI(mine) {
   const tbody = document.getElementById('complaint-tbody');
   const activeList = mine.filter(c => c.isActiveHere && c.status !== 'Resolved');
-  const escalatedList = mine.filter(c => !c.isActiveHere && c.status !== 'Resolved');
-  const resolvedList = mine.filter(c => c.status === 'Resolved');
+  const escalatedList = mine.filter(c => !c.isActiveHere);
+  const resolvedList = mine.filter(c => c.isActiveHere && c.status === 'Resolved');
 
   document.getElementById('s-total').textContent = mine.length;
   document.getElementById('s-pending').textContent = activeList.length;
@@ -671,6 +671,7 @@ function submitEscalateForm() {
       bootstrap.Modal.getInstance(document.getElementById('escalateModal')).hide();
       document.getElementById('esc-reason').value = '';
       showToast(`Complaint escalated to Municipality`, 'warning');
+      _renderTableUI(_complaints);
       renderTable();
       if (typeof renderStats === 'function') renderStats();
     } else {
