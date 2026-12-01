@@ -1519,55 +1519,72 @@ function handleComplaintSubmission(e) {
         }
     };
 
-    if (fileInput && fileInput.files && fileInput.files[0]) {
-        const reader = new FileReader();
-        reader.onload = (e) => submitToBackend(e.target.result);
-        reader.readAsDataURL(fileInput.files[0]);
-    } else {
-        submitToBackend(null);
-    }
-
-    
-    // Modern Success Modal
-    const modalHtml = `
-        <div class="modal fade" id="successModal" tabindex="-1">
-            <div class="modal-dialog modal-dialog-centered">
-                <div class="modal-content border-0 shadow-lg rounded-4">
-                    <div class="modal-body text-center p-5">
-                        <div class="mb-4">
-                            <i class="fas fa-check-circle text-success" style="font-size: 5rem;"></i>
+    const showSuccessAndReset = () => {
+        const existingModal = document.getElementById('successModal');
+        if (existingModal) {
+            const inst = bootstrap.Modal.getInstance(existingModal);
+            if (inst) inst.dispose();
+            existingModal.parentElement.remove();
+        }
+        if (!complaints.some(c => c.id === complaint.id)) {
+            complaints.unshift(complaint);
+        }
+        const modalHtml = `
+            <div class="modal fade" id="successModal" tabindex="-1">
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content border-0 shadow-lg rounded-4">
+                        <div class="modal-body text-center p-5">
+                            <div class="mb-4">
+                                <i class="fas fa-check-circle text-success" style="font-size: 5rem;"></i>
+                            </div>
+                            <h3 class="fw-bold mb-3 text-gray-800">Complaint Submitted!</h3>
+                            <p class="text-muted mb-4 fs-5">Your complaint has been registered successfully.</p>
+                            <div class="bg-light rounded-3 p-3 mb-4 border d-inline-block">
+                                <span class="text-muted small text-uppercase fw-bold me-2">Complaint Tracking ID:</span>
+                                <span class="fw-bold fs-4 text-primary" id="submittedTrackingId">${complaint.id}</span>
+                            </div>
+                            <br>
+                            <button type="button" class="btn btn-primary btn-lg rounded-pill px-5 shadow-sm" data-bs-dismiss="modal">Go to Dashboard</button>
                         </div>
-                        <h3 class="fw-bold mb-3 text-gray-800">Complaint Submitted!</h3>
-                        <p class="text-muted mb-4 fs-5">Your complaint has been registered successfully.</p>
-                        <div class="bg-light rounded-3 p-3 mb-4 border d-inline-block">
-                            <span class="text-muted small text-uppercase fw-bold me-2">Complaint Tracking ID:</span>
-                            <span class="fw-bold fs-4 text-primary">${complaint.id}</span>
-                        </div>
-                        <br>
-                        <button type="button" class="btn btn-primary btn-lg rounded-pill px-5 shadow-sm" data-bs-dismiss="modal">Go to Dashboard</button>
                     </div>
                 </div>
             </div>
-        </div>
-    `;
-    
-    const modalContainer = document.createElement('div');
-    modalContainer.innerHTML = modalHtml;
-    document.body.appendChild(modalContainer);
-    
-    const successModal = new bootstrap.Modal(document.getElementById('successModal'));
-    successModal.show();
-    
-    document.getElementById('successModal').addEventListener('hidden.bs.modal', function () {
-        modalContainer.remove();
-        document.getElementById('complaintForm').reset();
-        document.getElementById('filePreviewContainer').innerHTML = '';
-        document.getElementById('fileCountBadge').innerText = '0 / 5 Files';
-        document.getElementById('charCount').innerText = '0';
-        document.getElementById('priorityPlaceholderText').style.display = 'block';
-        document.getElementById('priorityBadgeDisplay').style.display = 'none';
-        showPage('citizenDashboard');
-    });
+        `;
+        const modalContainer = document.createElement('div');
+        modalContainer.innerHTML = modalHtml;
+        document.body.appendChild(modalContainer);
+        const modalEl = document.getElementById('successModal');
+        const successModal = new bootstrap.Modal(modalEl);
+        modalEl.addEventListener('hidden.bs.modal', function () {
+            modalContainer.remove();
+            const form = document.getElementById('complaintForm');
+            if (form) form.reset();
+            const preview = document.getElementById('filePreviewContainer');
+            if (preview) preview.innerHTML = '';
+            const countBadge = document.getElementById('fileCountBadge');
+            if (countBadge) countBadge.innerText = '0 / 5 Files';
+            const charCount = document.getElementById('charCount');
+            if (charCount) charCount.innerText = '0';
+            const ph = document.getElementById('priorityPlaceholderText');
+            if (ph) ph.style.display = 'block';
+            const pb = document.getElementById('priorityBadgeDisplay');
+            if (pb) pb.style.display = 'none';
+            showPage('citizenDashboard');
+            if (typeof fetchComplaintsFromAPI === 'function') fetchComplaintsFromAPI();
+        });
+        successModal.show();
+    };
+
+    if (fileInput && fileInput.files && fileInput.files[0]) {
+        const reader = new FileReader();
+        reader.onload = async (e) => {
+            await submitToBackend(e.target.result);
+            showSuccessAndReset();
+        };
+        reader.readAsDataURL(fileInput.files[0]);
+    } else {
+        submitToBackend(null).then(() => showSuccessAndReset());
+    }
 }
 
 function handleFileUpload(e) {
