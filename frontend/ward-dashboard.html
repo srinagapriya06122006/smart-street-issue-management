@@ -279,6 +279,8 @@ async function apiEscalate(dbId, reason) {
 // Map backend complaint to UI shape
 function normalize(c) {
     const escalated_at = c.escalated_at ? new Date(c.escalated_at).getTime() : null;
+    const levelMap = { ward: 1, municipality: 2, district: 3, state: 4 };
+    const actualLevel = levelMap[(c.current_level || '').toLowerCase()] || LEVEL;
     return {
         id: 'CMP' + String(c.id).padStart(3,'0'),
         _dbId: c.id,
@@ -286,8 +288,8 @@ function normalize(c) {
         category: c.category || '—',
         priority: c.priority || 'low',
         status: c.status.charAt(0).toUpperCase() + c.status.slice(1),
-        currentLevel: LEVEL,
-        level: LEVEL,
+        currentLevel: actualLevel,
+        level: actualLevel,
         createdAt: new Date(c.created_at).getTime(),
         levelStartedAt: escalated_at || new Date(c.created_at).getTime(),
         escalationCount: 0,
@@ -605,9 +607,15 @@ function submitEscalateForm() {
     })
   }).then(r => r.json()).then(json => {
     if (json.success) {
+      c.isActiveHere = false;
+      c.level = 2;
+      c.status = 'Escalated';
+      c.escalationReason = reason;
       bootstrap.Modal.getInstance(document.getElementById('escalateModal')).hide();
+      document.getElementById('esc-reason').value = '';
       showToast(`Complaint escalated to Municipality`, 'warning');
       renderTable();
+      if (typeof renderStats === 'function') renderStats();
     } else {
       showToast(json.error || 'Could not escalate', 'warning');
     }
