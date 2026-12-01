@@ -545,32 +545,34 @@ def chatbot_api(request):
             "generationConfig": {"temperature": 0.6, "maxOutputTokens": 300},
         }
 
-        if api_key.startswith("AIza"):
-            url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={api_key}"
-            headers = {"Content-Type": "application/json"}
-        else:
-            url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent"
-            headers = {"Content-Type": "application/json", "x-goog-api-key": api_key}
+        models_to_try = ("gemini-3.1-flash-lite", "gemini-3.8-flash", "gemini-flash-latest")
+        for model_name in models_to_try:
+            if api_key.startswith("AIza"):
+                url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent?key={api_key}"
+                headers = {"Content-Type": "application/json"}
+            else:
+                url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent"
+                headers = {"Content-Type": "application/json", "x-goog-api-key": api_key}
 
-        try:
-            req = urllib.request.Request(
-                url,
-                data=json.dumps(payload).encode("utf-8"),
-                headers=headers,
-            )
-            with urllib.request.urlopen(req, timeout=12) as resp:
-                body = json.loads(resp.read().decode("utf-8"))
-            reply = (
-                body.get("candidates", [{}])[0]
-                .get("content", {})
-                .get("parts", [{}])[0]
-                .get("text", "")
-                .strip()
-            )
-            if reply:
-                return Response({"success": True, "reply": reply, "source": "gemini"})
-        except Exception as e:
-            print(f"[chatbot_api] Gemini fallback triggered: {e}")
+            try:
+                req = urllib.request.Request(
+                    url,
+                    data=json.dumps(payload).encode("utf-8"),
+                    headers=headers,
+                )
+                with urllib.request.urlopen(req, timeout=12) as resp:
+                    body = json.loads(resp.read().decode("utf-8"))
+                reply = (
+                    body.get("candidates", [{}])[0]
+                    .get("content", {})
+                    .get("parts", [{}])[0]
+                    .get("text", "")
+                    .strip()
+                )
+                if reply:
+                    return Response({"success": True, "reply": reply, "source": "gemini", "model": model_name})
+            except Exception as e:
+                print(f"[chatbot_api] {model_name} failed: {e}")
 
     return Response({
         "success": True,
