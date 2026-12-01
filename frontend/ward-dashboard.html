@@ -729,18 +729,16 @@ function openViewDetailsModal(id) {
     });
     html += '</div>';
 
-    // 2. Real event log (only what actually happened + active deadline)
+    // 2. Real event log (only Ward's own actions + Ward SLA)
     html += '<div class="border-top pt-2 d-flex flex-column gap-1">';
     html += `<div class="small"><i class="fas fa-paper-plane text-primary me-2"></i><strong>Submitted</strong> &mdash; <span class="text-muted">${fmtDT(createdMs)}</span></div>`;
-    if (historyList && historyList.length > 0) {
-      historyList.forEach(h => {
-        const label = h.action === 'resolved' ? 'Resolved' : (h.action === 'manual_escalated' ? 'Manual Escalation' : 'Auto-Escalated');
-        const arrow = h.to_level ? ` (${h.from_level} → ${h.to_level})` : ` (${h.from_level})`;
-        html += `<div class="small"><i class="fas fa-history text-warning me-2"></i><strong>${label}${arrow}</strong> &mdash; <span class="text-muted">${fmtDT(h.timestamp)}</span>${h.reason ? `<div class="text-muted ms-4" style="font-size:0.8rem;">Reason: ${h.reason}</div>` : ''}</div>`;
-      });
-    }
-    if (c.status !== 'Resolved') {
-      html += `<div class="small"><i class="fas fa-clock text-primary me-2"></i><strong>Active at ${tiers[currentIdx]}</strong> &mdash; <span class="text-muted">10m SLA due at ${fmtDT(dueMs)}</span></div>`;
+    const ownHistory = (historyList || []).filter(h => (h.from_level || '').toLowerCase() === 'ward');
+    ownHistory.forEach(h => {
+      const label = h.action === 'resolved' ? 'Resolved by Ward' : (h.action === 'manual_escalated' ? 'Manual Escalation (ward → municipality)' : 'Auto-Escalated (ward → municipality)');
+      html += `<div class="small"><i class="fas fa-history text-warning me-2"></i><strong>${label}</strong> &mdash; <span class="text-muted">${fmtDT(h.timestamp)}</span>${h.reason ? `<div class="text-muted ms-4" style="font-size:0.8rem;">Reason: ${h.reason}</div>` : ''}</div>`;
+    });
+    if (c.isActiveHere && c.status !== 'Resolved') {
+      html += `<div class="small"><i class="fas fa-clock text-primary me-2"></i><strong>Active at Ward</strong> &mdash; <span class="text-muted">10m SLA due at ${fmtDT(dueMs)}</span></div>`;
     }
     html += '</div>';
     timelineEl.innerHTML = html;
