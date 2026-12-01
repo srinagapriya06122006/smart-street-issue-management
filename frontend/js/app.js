@@ -3180,6 +3180,12 @@ async function handleAcceptResolution(dbId) {
         });
         const json = await res.json();
         if (json.success) {
+            const target = complaints.find(c => String(c._dbId) === String(dbId) || String(c.id) === String(dbId));
+            if (target) {
+                target.citizenAccepted = true;
+                target.citizen_accepted = true;
+                target.status = 'resolved';
+            }
             showNotification('Resolution accepted. Thank you!', 'success');
             // Safely close modal
             try {
@@ -3193,6 +3199,7 @@ async function handleAcceptResolution(dbId) {
             }
             
             updateCitizenDashboard();
+            if (typeof fetchComplaintsFromAPI === 'function') fetchComplaintsFromAPI();
         } else {
             showNotification(json.error || 'Could not accept resolution', 'error');
         }
