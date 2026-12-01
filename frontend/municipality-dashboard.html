@@ -99,9 +99,14 @@ function doLogout() {
   </div>
 
   <div class="table-card">
-    <div class="d-flex justify-content-between align-items-center mb-3">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
       <h5 class="mb-0"><i class="fas fa-list me-2"></i>Complaints at Municipality Level</h5>
-      <div class="d-flex align-items-center gap-2">
+      <div class="d-flex align-items-center gap-3 flex-wrap">
+        <div class="btn-group btn-group-sm" role="group" id="filterBtnGroup">
+          <button type="button" class="btn btn-primary active" onclick="setTableFilter('active', this)">Active (<span id="cnt-active">0</span>)</button>
+          <button type="button" class="btn btn-outline-danger" onclick="setTableFilter('escalated', this)">Escalated (<span id="cnt-escalated">0</span>)</button>
+          <button type="button" class="btn btn-outline-success" onclick="setTableFilter('resolved', this)">Resolved (<span id="cnt-resolved">0</span>)</button>
+        </div>
         <span id="last-updated"></span>
       </div>
     </div>
@@ -448,19 +453,49 @@ function renderTable() {
     });
 }
 
+let _tableFilter = 'active';
+
+function setTableFilter(filter, btn) {
+  _tableFilter = filter;
+  const grp = document.getElementById('filterBtnGroup');
+  if (grp) {
+    grp.querySelectorAll('button').forEach((b, idx) => {
+      b.classList.remove('active', 'btn-primary', 'btn-danger', 'btn-success');
+      if (idx === 0) b.classList.add('btn-outline-primary');
+      if (idx === 1) b.classList.add('btn-outline-danger');
+      if (idx === 2) b.classList.add('btn-outline-success');
+    });
+    if (btn) {
+      btn.classList.remove('btn-outline-primary', 'btn-outline-danger', 'btn-outline-success');
+      btn.classList.add('active', filter === 'active' ? 'btn-primary' : (filter === 'escalated' ? 'btn-danger' : 'btn-success'));
+    }
+  }
+  _renderTableUI(_complaints);
+}
+
 function _renderTableUI(mine) {
   const tbody = document.getElementById('complaint-tbody');
+  const activeList = mine.filter(c => c.isActiveHere && c.status !== 'Resolved');
+  const escalatedList = mine.filter(c => !c.isActiveHere && c.status !== 'Resolved');
+  const resolvedList = mine.filter(c => c.status === 'Resolved');
+
   document.getElementById('s-total').textContent = mine.length;
-  document.getElementById('s-pending').textContent = mine.filter(c => c.status === 'Pending').length;
-  document.getElementById('s-resolved').textContent = mine.filter(c => c.status === 'Resolved').length;
-  document.getElementById('s-escalated').textContent = mine.filter(c => c.status === 'Escalated').length;
+  document.getElementById('s-pending').textContent = activeList.length;
+  document.getElementById('s-resolved').textContent = resolvedList.length;
+  document.getElementById('s-escalated').textContent = escalatedList.length;
+  const ca = document.getElementById('cnt-active'); if (ca) ca.textContent = activeList.length;
+  const ce = document.getElementById('cnt-escalated'); if (ce) ce.textContent = escalatedList.length;
+  const cr = document.getElementById('cnt-resolved'); if (cr) cr.textContent = resolvedList.length;
+
   updateTimestamp();
   renderHistory();
-  if (!mine.length) {
-    tbody.innerHTML = '<tr><td colspan="8"><div class="empty-state"><i class="fas fa-inbox fa-2x mb-2 d-block"></i>No complaints at Municipality level.</div></td></tr>';
+  const displayList = _tableFilter === 'escalated' ? escalatedList : (_tableFilter === 'resolved' ? resolvedList : activeList);
+  if (!displayList.length) {
+    const emptyLabel = _tableFilter === 'escalated' ? 'No escalated complaints.' : (_tableFilter === 'resolved' ? 'No resolved complaints.' : 'No active complaints at Municipality level.');
+    tbody.innerHTML = `<tr><td colspan="8"><div class="empty-state"><i class="fas fa-inbox fa-2x mb-2 d-block"></i>${emptyLabel}</div></td></tr>`;
     return;
   }
-  tbody.innerHTML = mine.map(c => {
+  tbody.innerHTML = displayList.map(c => {
     const slaStatus = getSLAStatus(c);
     const rowCls = slaStatus.status === 'escalated' ? 'row-danger' : slaStatus.status === 'warning' ? 'row-warn' : '';
     let actionHtml = '';

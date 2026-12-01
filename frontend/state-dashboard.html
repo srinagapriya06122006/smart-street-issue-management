@@ -73,9 +73,14 @@ function doLogout() {
   </div>
 
   <div class="table-card">
-    <div class="d-flex justify-content-between align-items-center mb-3">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
       <h5 class="mb-0"><i class="fas fa-list me-2"></i>Complaints at State Level</h5>
-      <div class="d-flex align-items-center gap-2">
+      <div class="d-flex align-items-center gap-3 flex-wrap">
+        <div class="btn-group btn-group-sm" role="group" id="filterBtnGroup">
+          <button type="button" class="btn btn-primary active" onclick="setTableFilter('active', this)">Active (<span id="cnt-active">0</span>)</button>
+          <button type="button" class="btn btn-outline-danger" onclick="setTableFilter('escalated', this)">Escalated (<span id="cnt-escalated">0</span>)</button>
+          <button type="button" class="btn btn-outline-success" onclick="setTableFilter('resolved', this)">Resolved (<span id="cnt-resolved">0</span>)</button>
+        </div>
         <span id="last-updated"></span>
       </div>
     </div>
@@ -358,18 +363,48 @@ function renderTable(){
   });
 }
 
+var _tableFilter = 'active';
+
+function setTableFilter(filter, btn) {
+  _tableFilter = filter;
+  var grp = document.getElementById('filterBtnGroup');
+  if (grp) {
+    grp.querySelectorAll('button').forEach(function(b, idx) {
+      b.classList.remove('active', 'btn-primary', 'btn-danger', 'btn-success');
+      if (idx === 0) b.classList.add('btn-outline-primary');
+      if (idx === 1) b.classList.add('btn-outline-danger');
+      if (idx === 2) b.classList.add('btn-outline-success');
+    });
+    if (btn) {
+      btn.classList.remove('btn-outline-primary', 'btn-outline-danger', 'btn-outline-success');
+      btn.classList.add('active', filter === 'active' ? 'btn-primary' : (filter === 'escalated' ? 'btn-danger' : 'btn-success'));
+    }
+  }
+  _renderTableUI(_complaints);
+}
+
 function _renderTableUI(mine){
   var tbody=document.getElementById('complaint-tbody');
+  var activeList = mine.filter(function(c){ return c.status !== 'Resolved'; });
+  var escalatedList = mine.filter(function(c){ return c.status === 'Escalated'; });
+  var resolvedList = mine.filter(function(c){ return c.status === 'Resolved'; });
+
   document.getElementById('s-total').textContent=mine.length;
-  document.getElementById('s-pending').textContent=mine.filter(function(c){return c.status!=='Resolved';}).length;
-  document.getElementById('s-resolved').textContent=mine.filter(function(c){return c.status==='Resolved';}).length;
+  document.getElementById('s-pending').textContent=activeList.length;
+  document.getElementById('s-resolved').textContent=resolvedList.length;
+  var ca=document.getElementById('cnt-active'); if(ca) ca.textContent=activeList.length;
+  var ce=document.getElementById('cnt-escalated'); if(ce) ce.textContent=escalatedList.length;
+  var cr=document.getElementById('cnt-resolved'); if(cr) cr.textContent=resolvedList.length;
+
   updateTimestamp();
   renderHistory();
-  if(!mine.length){
-    tbody.innerHTML='<tr><td colspan="7"><div class="empty-state"><i class="fas fa-inbox fa-2x mb-2 d-block"></i>No complaints at State level yet.</div></td></tr>';
+  var displayList = _tableFilter === 'escalated' ? escalatedList : (_tableFilter === 'resolved' ? resolvedList : activeList);
+  if(!displayList.length){
+    var emptyLabel = _tableFilter === 'escalated' ? 'No escalated complaints.' : (_tableFilter === 'resolved' ? 'No resolved complaints.' : 'No active complaints at State level.');
+    tbody.innerHTML='<tr><td colspan="7"><div class="empty-state"><i class="fas fa-inbox fa-2x mb-2 d-block"></i>'+emptyLabel+'</div></td></tr>';
     return;
   }
-  tbody.innerHTML=mine.map(function(c){
+  tbody.innerHTML=displayList.map(function(c){
     var slaStatus=getSLAStatus(c);
     var actionHtml = '';
     if (c.isActiveHere && c.status !== 'Resolved') {
