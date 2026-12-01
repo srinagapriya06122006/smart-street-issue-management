@@ -382,7 +382,7 @@ function _renderTableUI(mine){
 
     return '<tr id="row-'+c.id+'">'+
       '<td class="fw-semibold" style="color:#dc2626">'+c.id+'</td>'+
-      '<td>'+c.title+(c.escalatingOfficer ? '<br><small class="text-danger">⬆ Escalated by: '+c.escalatingOfficer+'</small>' : '')+'</td>'+
+      '<td>'+c.title+(c.escalatingOfficer ? '<br><small class="text-danger">⬆ Escalated by: '+c.escalatingOfficer+'</small>' : '')+(c.imageProof ? '<br><img src="'+c.imageProof+'" alt="Proof" style="width:32px;height:32px;object-fit:cover;border-radius:4px;border:1px solid #cbd5e1;cursor:pointer;margin-top:4px;" title="Citizen uploaded photo" onclick="openViewDetailsModal(\''+(c._dbId || c.id)+'\')">' : '')+'</td>'+
       '<td><span class="badge bg-secondary">'+c.category+'</span></td>'+
       '<td>'+priorityBadge(c.priority)+'</td>'+
       '<td>'+sbadge(c.status, c.citizenAccepted)+'</td>'+

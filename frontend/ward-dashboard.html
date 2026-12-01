@@ -523,7 +523,10 @@ function _renderTableUI(mine) {
       <td class="fw-semibold text-primary">${c.id}</td>
       <td>
         <div class="fw-bold">${c.title}</div>
-        <div class="text-muted small"><span class="badge bg-light text-dark border">${c.category}</span></div>
+        <div class="text-muted small d-flex align-items-center gap-2 mt-1">
+          <span class="badge bg-light text-dark border">${c.category}</span>
+          ${c.imageProof ? `<img src="${c.imageProof}" alt="Proof" style="width:28px;height:28px;object-fit:cover;border-radius:4px;border:1px solid #cbd5e1;cursor:pointer;" title="Citizen uploaded photo" onclick="openViewDetailsModal('${c._dbId || c.id}')">` : ''}
+        </div>
       </td>
       <td>
         <div class="fw-semibold text-dark"><i class="fas fa-user-circle me-1 text-primary"></i>${c.citizenName}</div>
