@@ -137,7 +137,7 @@
 # COMPLAINT APP SETTINGS
 # ---------------------------------------------------------------------
 
-COMPLAINT_SLA_MINUTES = 1
+COMPLAINT_SLA_MINUTES = 10
 
 import pymysql  # type: ignore
 pymysql.version_info = (2, 2, 1, "final", 0)  # Fake version for Django
@@ -292,4 +292,4 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 # ---------------------------------------------------------------------
 # COMPLAINT SYSTEM SETTINGS
 # ---------------------------------------------------------------------
-COMPLAINT_SLA_MINUTES = 1
+COMPLAINT_SLA_MINUTES = 10

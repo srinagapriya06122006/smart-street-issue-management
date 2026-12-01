@@ -16,11 +16,13 @@ from .models import (
 
 from django.conf import settings
 
-SLA_MINUTES = getattr(settings, "COMPLAINT_SLA_MINUTES", 5)
+SLA_MINUTES = getattr(settings, "COMPLAINT_SLA_MINUTES", 10)
 
 
 def run_auto_escalation():
-    cutoff = timezone.now() - timedelta(minutes=SLA_MINUTES)
+    sla_delta = timedelta(minutes=SLA_MINUTES)
+    now = timezone.now()
+    cutoff = now - sla_delta
 
     # Escalate PENDING complaints older than SLA that are not at final level
     pending_overdue = Complaint.objects.filter(
@@ -36,27 +38,27 @@ def run_auto_escalation():
 
     escalated_count = 0
     for c in list(pending_overdue) + list(escalated_overdue):
-        if c.next_level is None:
-            continue
+        anchor_time = c.escalated_at or c.created_at
+        while c.next_level is not None and (anchor_time + sla_delta) <= now:
+            from_level = c.current_level
+            to_level = c.next_level
+            step_time = anchor_time + sla_delta
 
-        from_level = c.current_level
-        to_level = c.next_level
-        now = timezone.now()
+            c.current_level = to_level
+            c.status = STATUS_ESCALATED
+            c.escalated_at = step_time
+            c.escalation_reason = f"Auto-escalated: SLA of {SLA_MINUTES} minutes exceeded."
+            c.save(update_fields=["current_level", "status", "escalated_at", "escalation_reason"])
 
-        c.current_level = to_level
-        c.status = STATUS_ESCALATED
-        c.escalated_at = now
-        c.escalation_reason = f"Auto-escalated: SLA of {SLA_MINUTES} minutes exceeded."
-        c.save(update_fields=["current_level", "status", "escalated_at", "escalation_reason"])
-
-        ComplaintHistory.objects.create(
-            complaint=c,
-            from_level=from_level,
-            to_level=to_level,
-            action=ComplaintHistory.ACTION_AUTO,
-            reason=c.escalation_reason,
-            timestamp=now,
-        )
-        escalated_count += 1
+            ComplaintHistory.objects.create(
+                complaint=c,
+                from_level=from_level,
+                to_level=to_level,
+                action=ComplaintHistory.ACTION_AUTO,
+                reason=c.escalation_reason,
+                timestamp=step_time,
+            )
+            anchor_time = step_time
+            escalated_count += 1
 
     return escalated_count

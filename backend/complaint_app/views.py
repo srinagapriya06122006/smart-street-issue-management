@@ -107,6 +107,12 @@ def submit_complaint(request):
 @permission_classes([AllowAny])
 def list_complaints(request):
     from django.db.models import Q
+    from .escalation import run_auto_escalation
+    try:
+        run_auto_escalation()
+    except Exception as exc:
+        print(f"[auto-escalation] error: {exc}")
+
     level = (request.query_params.get("level") or "").strip().lower()
     citizen_id = request.query_params.get("citizen_id")
 
@@ -323,6 +329,13 @@ def accept_resolution(request, complaint_id):
 @permission_classes([AllowAny])
 def dashboard_stats(request):
     from auth_app.models import User
+    from .escalation import run_auto_escalation
+    try:
+        run_auto_escalation()
+    except Exception as exc:
+        print(f"[auto-escalation] error: {exc}")
+
+    sla_minutes = getattr(settings, "COMPLAINT_SLA_MINUTES", 10)
     total = Complaint.objects.count()
     pending = Complaint.objects.filter(status=STATUS_PENDING).count()
     escalated = Complaint.objects.filter(status=STATUS_ESCALATED).count()
@@ -334,6 +347,8 @@ def dashboard_stats(request):
 
     return Response({
         "success": True,
+        "sla_minutes": sla_minutes,
+        "sla_ms": sla_minutes * 60 * 1000,
         "stats": {
             "total": total,
             "pending": pending,

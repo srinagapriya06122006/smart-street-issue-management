@@ -242,7 +242,7 @@ const ROLE_NAME = "District Collector";
 const NEXT_ROLE = "State Authority";
 const LEVEL_NAME = "district";
 const API = "http://127.0.0.1:8000/api/complaints";
-let SLA_TIME = 60000;
+let SLA_TIME = 600000;
 
 async function fetchLevelComplaints() {
     try {
@@ -427,13 +427,16 @@ function slaCell(c) {
   const pct = getSLAPercent(c);
   ensureLevelStarted(c);
   const deadline = new Date(new Date(c.levelStartedAt).getTime() + SLA_TIME);
-  const diffH = (deadline - Date.now()) / 3600000;
+  const remMs = Math.max(0, deadline - Date.now());
+  const remMin = Math.floor(remMs / 60000);
+  const remSec = Math.floor((remMs % 60000) / 1000);
+  const remText = `${remMin}m ${remSec.toString().padStart(2, '0')}s left`;
   const fmt = deadline.toLocaleDateString('en-IN', { day:'2-digit', month:'short' }) + ' ' + deadline.toLocaleTimeString('en-IN', { hour:'2-digit', minute:'2-digit' });
   let barColor = '#22c55e', label = '', cls = 'sla-ok';
   if (pct >= 100) { barColor = '#dc2626'; label = '🚨 SLA Breached'; cls = 'sla-danger'; }
-  else if (pct >= 90) { barColor = '#dc2626'; label = '🚨 Escalation risk!'; cls = 'sla-danger'; }
-  else if (pct >= 70) { barColor = '#f59e0b'; label = '⚠️ Deadline approaching!'; cls = 'sla-warn'; }
-  else { label = `${Math.ceil(diffH)}h left`; }
+  else if (pct >= 90) { barColor = '#dc2626'; label = `🚨 Escalation risk! (${remText})`; cls = 'sla-danger'; }
+  else if (pct >= 70) { barColor = '#f59e0b'; label = `⚠️ Approaching (${remText})`; cls = 'sla-warn'; }
+  else { label = remText; }
   return `<span class="${cls}">${label}<br>
     <div class="sla-bar-wrap"><div class="sla-bar-fill" style="width:${pct.toFixed(1)}%;background:${barColor};"></div></div>
     <small style="font-size:10px;color:#94a3b8;">${pct.toFixed(0)}% used · due ${fmt}</small>

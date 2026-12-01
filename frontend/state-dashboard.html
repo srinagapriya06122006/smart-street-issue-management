@@ -188,7 +188,7 @@ function doLogout() {
 var LEVEL=4, ROLE_NAME="State Authority";
 var LEVEL_NAME="state";
 var API="http://127.0.0.1:8000/api/complaints";
-let SLA_TIME = 60000;
+let SLA_TIME = 600000;
 
 async function fetchLevelComplaints() {
     try {
@@ -272,13 +272,16 @@ function slaCell(c){
   var pct = getSLAPercent(c);
   ensureLevelStarted(c);
   var deadline = new Date(new Date(c.levelStartedAt).getTime() + SLA_TIME);
-  var diffH = (deadline - Date.now()) / 3600000;
+  var remMs = Math.max(0, deadline - Date.now());
+  var remMin = Math.floor(remMs / 60000);
+  var remSec = Math.floor((remMs % 60000) / 1000);
+  var remText = remMin + 'm ' + String(remSec).padStart(2, '0') + 's left';
   var fmt = deadline.toLocaleDateString('en-IN',{day:'2-digit',month:'short'})+' '+deadline.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
   var barColor='#22c55e', label='', cls='sla-ok';
   if(pct>=100){barColor='#dc2626';label='🚨 SLA Breached';cls='sla-danger';}
-  else if(pct>=90){barColor='#dc2626';label='🚨 Escalation risk!';cls='sla-danger';}
-  else if(pct>=70){barColor='#f59e0b';label='⚠️ Deadline approaching!';cls='sla-warn';}
-  else{label=Math.ceil(diffH)+'h left';}
+  else if(pct>=90){barColor='#dc2626';label='🚨 Escalation risk! ('+remText+')';cls='sla-danger';}
+  else if(pct>=70){barColor='#f59e0b';label='⚠️ Approaching ('+remText+')';cls='sla-warn';}
+  else{label=remText;}
   return '<span class="'+cls+'">'+label+'<br><div class="sla-bar-wrap"><div class="sla-bar-fill" style="width:'+pct.toFixed(1)+'%;background:'+barColor+';"></div></div><small style="font-size:10px;color:#94a3b8;">'+pct.toFixed(0)+'% used · due '+fmt+'</small></span>';
 }
 

@@ -2708,7 +2708,7 @@ function saveConfiguration() {
 
 /* ─── CIVIX Backend-Connected Layer ───── */
 const CIVIX_KEY = 'complaints'; // kept for reference only — not written to
-let CIVIX_SLA_TIME = 60000;     // Default 1 min — synced from backend API
+let CIVIX_SLA_TIME = 600000;     // Default 10 mins — synced from backend API
 
 function civixNormalizeComplaint(c) {
     const statusLower = String(c.status || 'Pending').toLowerCase();
