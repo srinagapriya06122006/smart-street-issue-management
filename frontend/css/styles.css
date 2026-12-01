@@ -887,21 +887,38 @@ hr {
     position: fixed;
     bottom: 20px;
     right: 20px;
-    width: 350px;
+    width: auto;
     z-index: 1000;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
-    border-radius: 10px;
+    box-shadow: 0 6px 24px rgba(37, 99, 235, 0.25);
+    border-radius: 50px;
     overflow: hidden;
+    transition: width 0.25s ease, border-radius 0.25s ease;
+}
+
+.chatbot-widget.chatbot-open {
+    width: 350px;
+    border-radius: 14px;
+    box-shadow: 0 10px 32px rgba(15, 23, 42, 0.2);
 }
 
 .chatbot-header {
-    background-color: var(--primary-color);
+    background: linear-gradient(135deg, #2563eb, #3b82f6);
     color: white;
-    padding: 1rem;
+    padding: 0.7rem 1.1rem;
     cursor: pointer;
     display: flex;
     align-items: center;
     font-weight: 600;
+    font-size: 0.92rem;
+    gap: 8px;
+}
+
+.chatbot-widget.chatbot-open .chatbot-header {
+    padding: 0.95rem 1.1rem;
+}
+
+#citizenDashboard {
+    padding-bottom: 84px !important;
 }
 
 .chatbot-body {
@@ -933,7 +950,11 @@ hr {
     margin-bottom: 0.75rem;
     padding: 0.75rem;
     border-radius: 10px;
-    max-width: 80%;
+    max-width: 85%;
+    white-space: pre-wrap;
+    word-break: break-word;
+    font-size: 0.9rem;
+    line-height: 1.45;
 }
 
 .bot-message {

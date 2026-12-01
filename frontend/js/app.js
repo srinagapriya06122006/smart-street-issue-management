@@ -2318,15 +2318,26 @@ function clearAllNotifications() {
 // Chatbot Functions
 const chatHistory = [];
 
+function formatChatHtml(text) {
+    const escaped = String(text)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    return escaped.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+}
+
 function toggleChatbot() {
+    const widget = document.getElementById('chatbotWidget');
     const body = document.getElementById('chatbotBody');
     const toggle = document.getElementById('chatbotToggle');
     
     if (body.style.display === 'none') {
         body.style.display = 'flex';
+        if (widget) widget.classList.add('chatbot-open');
         toggle.className = 'fas fa-chevron-down ms-auto';
     } else {
         body.style.display = 'none';
+        if (widget) widget.classList.remove('chatbot-open');
         toggle.className = 'fas fa-chevron-up ms-auto';
     }
 }
@@ -2368,13 +2379,13 @@ async function sendChatbotMessage() {
         });
         const data = await res.json();
         const reply = (data && data.reply) ? data.reply : getChatbotResponse(message);
-        typingDiv.textContent = reply;
+        typingDiv.innerHTML = formatChatHtml(reply);
         typingDiv.style.opacity = '1';
         typingDiv.style.fontStyle = 'normal';
         chatHistory.push({ role: 'bot', text: reply });
     } catch (err) {
         const fallback = getChatbotResponse(message);
-        typingDiv.textContent = fallback;
+        typingDiv.innerHTML = formatChatHtml(fallback);
         typingDiv.style.opacity = '1';
         typingDiv.style.fontStyle = 'normal';
         chatHistory.push({ role: 'bot', text: fallback });
@@ -2385,7 +2396,11 @@ function addChatMessage(message, sender) {
     const messagesContainer = document.getElementById('chatbotMessages');
     const messageDiv = document.createElement('div');
     messageDiv.className = `message ${sender}-message`;
-    messageDiv.textContent = message;
+    if (sender === 'bot') {
+        messageDiv.innerHTML = formatChatHtml(message);
+    } else {
+        messageDiv.textContent = message;
+    }
     
     messagesContainer.appendChild(messageDiv);
     messagesContainer.scrollTop = messagesContainer.scrollHeight;
