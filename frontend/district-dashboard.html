@@ -327,6 +327,21 @@ function formatTime(ms) {
   return m > 0 ? `${m}m ${s%60}s` : `${s}s`;
 }
 
+function getSLAStatus(complaint) {
+  if (complaint.status === 'Resolved') {
+    return { status: 'resolved', text: '✔ Resolved', class: 'sla-ok', icon: '', remaining: 0 };
+  }
+  const elapsed = Date.now() - new Date(complaint.levelStartedAt || complaint.createdAt).getTime();
+  const remaining = SLA_TIME - elapsed;
+  if (remaining <= 0) {
+    return { status: 'escalated', text: '🚨 Escalating Soon', class: 'sla-danger', icon: '', remaining: 0 };
+  }
+  if (remaining <= SLA_TIME * 0.3) {
+    return { status: 'warning', text: '⚠️ Almost Escalating', class: 'sla-warn', icon: '', remaining };
+  }
+  return { status: 'safe', text: '🟢 Within Time', class: 'sla-ok', icon: '', remaining };
+}
+
 function openViewDetailsModal(id) {
   const c = _complaints.find(x => x.id === id || String(x._dbId) === String(id));
   if (!c) { showToast('Complaint not found', 'warning'); return; }

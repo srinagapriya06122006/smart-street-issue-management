@@ -448,6 +448,11 @@ function renderPublicAlerts(all) {
 
 // State is final level — no escalation. SLA handled server-side.
 
+function formatTime(ms) {
+  const s = Math.ceil(ms/1000), m = Math.floor(s/60);
+  return m > 0 ? `${m}m ${s%60}s` : `${s}s`;
+}
+
 function openViewDetailsModal(id) {
   const c = _complaints.find(x => x.id === id || String(x._dbId) === String(id));
   if (!c) return;
