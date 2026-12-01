@@ -431,7 +431,7 @@ function slaCell(c) {
     const reward = c.reward ? `<br><span class="badge-reward">${c.reward}</span>` : '';
     return `<span class="sla-ok">✔ Resolved${reward}</span>`;
   }
-  if (c.status === 'Escalated') return '<span class="sla-danger">⬆ Escalated</span>';
+  if (c.status === 'Escalated' && !c.isActiveHere) return '<span class="sla-danger">⬆ Escalated</span>';
   const pct = getSLAPercent(c);
   ensureLevelStarted(c);
   const deadline = new Date(new Date(c.levelStartedAt).getTime() + SLA_TIME);

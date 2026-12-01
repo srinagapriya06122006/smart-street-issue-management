@@ -380,13 +380,16 @@ function getSLAPercent(c) {
 }
 
 function slaCell(c) {
-  if (c.status === 'Resolved') return `<span class="sla-ok">Resolved</span>`;
-  if (c.status === 'Escalated') return '<span class="sla-danger">Escalated</span>';
+  if (c.status === 'Resolved') return `<span class="sla-ok">✔ Resolved</span>`;
+  if (c.status === 'Escalated' && !c.isActiveHere) return '<span class="sla-danger">⬆ Escalated</span>';
   const pct = getSLAPercent(c);
-  const remMs = Math.max(0, SLA_TIME - (Date.now() - new Date(c.levelStartedAt).getTime()));
+  ensureLevelStarted(c);
+  const deadline = new Date(new Date(c.levelStartedAt).getTime() + SLA_TIME);
+  const remMs = Math.max(0, deadline - Date.now());
   const remMin = Math.floor(remMs / 60000);
   const remSec = Math.floor((remMs % 60000) / 1000);
   const remText = `${remMin}m ${remSec.toString().padStart(2, '0')}s left`;
+  const fmt = deadline.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
   let barColor = '#22c55e', label = '', cls = 'sla-ok';
   if (pct >= 100) { barColor = '#dc2626'; label = 'SLA Breached'; cls = 'sla-danger'; }
   else if (pct >= 90) { barColor = '#dc2626'; label = `Escalation risk! (${remText})`; cls = 'sla-danger'; }
@@ -394,6 +397,7 @@ function slaCell(c) {
   else { label = remText; }
   return `<span class="${cls}">${label}<br>
     <div class="sla-bar-wrap"><div class="sla-bar-fill" style="width:${pct.toFixed(1)}%;background:${barColor};"></div></div>
+    <small style="font-size:10px;color:#64748b;">${pct.toFixed(0)}% used &middot; Due ${fmt}</small>
   </span>`;
 }
 
@@ -474,7 +478,7 @@ function _renderTableUI(mine) {
       <td><span class="badge bg-secondary">${c.category}</span></td>
       <td>${priorityBadge(c.priority)}</td>
       <td>${statusBadge(c.status, c.citizenAccepted)}</td>
-      <td><span class="${slaStatus.class}">${slaStatus.icon} ${slaStatus.text}</span></td>
+      <td>${slaCell(c)}</td>
       <td>
         <div class="d-flex flex-column gap-1">
           ${actionHtml}
